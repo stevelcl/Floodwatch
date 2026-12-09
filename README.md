@@ -27,16 +27,6 @@ The ESP32 decides the flood status and sounds a local alarm, even without intern
 
 ESP32 DevKit V1, YW01 water-level sensor, MH-RD rain sensor, float switch, green/yellow/red LEDs and an active buzzer.
 
-## Run locally
-
-Use a simple web server (opening `index.html` directly will not work):
-
-```
-python -m http.server 8000
-```
-
-Then open http://localhost:8000
-
 ## Notes
 
 - The dashboard reads a public ThingSpeak channel (3587774). This repository contains no passwords or API keys.
@@ -45,8 +35,6 @@ Then open http://localhost:8000
 
 ## Credits
 
-[add team members, course and university]
-
-## License
-
-[add a license, or delete this section]
+Steven Ling - Team Lead
+Kong Chun Shen
+Wong Ling Yin
