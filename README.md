@@ -2,7 +2,7 @@
 
 A live monitoring dashboard for **FloodWatch**, an ESP32-based flood early-warning prototype for flood-prone areas in Sibu, Sarawak.
 
-**Live demo:** [add your GitHub Pages link here]
+**Live demo:** https://stevelcl.github.io/Floodwatch/
 
 <!-- Add a screenshot of the dashboard here -->
 
