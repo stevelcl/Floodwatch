@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="FloodWatch IoT flood monitoring dashboard using live ThingSpeak telemetry." />
+    <title>FloodWatch | IoT Flood Monitoring</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span><span>Flood<span>Watch</span></span></div>
+        <p class="brand-subtitle">EARLY-WARNING SYSTEM</p>
+        <nav class="nav-list" aria-label="Dashboard sections">
+          <button class="nav-link active" data-page="overview"><span>▦</span> Overview</button>
+          <button class="nav-link" data-page="historical"><span>⌇</span> Historical Data</button>
+          <button class="nav-link" data-page="alerts"><span>△</span> Alert History</button>
+          <button class="nav-link" data-page="device"><span>ⓘ</span> Device Information</button>
+        </nav>
+        <div class="sidebar-foot"><span class="dot teal"></span> Cloud telemetry<br /><small>ThingSpeak channel 3587774</small></div>
+      </aside>
+      <div class="content-wrap">
+        <header class="topbar">
+          <button id="menu-toggle" class="icon-button menu-toggle" aria-label="Open navigation">☰</button>
+          <div><p class="eyebrow" id="page-kicker">LIVE MONITORING</p><h1 id="page-title">Overview</h1></div>
+          <div class="topbar-actions">
+            <div class="header-time"><span id="local-time">—</span><small>Local time</small></div>
+            <div class="connection-chip unknown" id="connection-chip"><span class="dot"></span><span id="connection-text">Checking telemetry</span></div>
+            <button class="refresh-button" id="refresh-button" type="button" aria-label="Refresh sensor readings"><span aria-hidden="true">↻</span> Refresh</button>
+          </div>
+        </header>
+        <main>
+          <div class="notice loading" id="notice" role="status"><span class="spinner"></span><span id="notice-text">Loading live ThingSpeak telemetry…</span></div>
+
+          <section class="page active" data-page-content="overview">
+            <section class="status-card unknown" id="status-card" aria-live="polite">
+              <div class="status-symbol" id="status-symbol">?</div>
+              <div class="status-copy"><p class="eyebrow">CURRENT FLOOD STATUS</p><h2 id="status-title">Data unavailable</h2><p id="status-description">Waiting for a valid cloud reading.</p><p class="updated-label">Last successful sensor update: <strong id="last-update">—</strong></p></div>
+              <div class="status-meta"><span id="status-badge">UNKNOWN</span><small>Firmware decision (field 5)</small></div>
+            </section>
+
+            <section class="summary-grid" aria-label="Latest sensor readings">
+              <article class="metric-card"><div class="metric-icon blue">≈</div><div><p>Water level</p><strong id="water-value">—</strong><span>Raw ADC</span></div></article>
+              <article class="metric-card"><div class="metric-icon teal">%</div><div><p>Water level</p><strong id="percentage-value">—</strong><span id="percentage-label">Not calibrated</span></div></article>
+              <article class="metric-card"><div class="metric-icon blue">☔</div><div><p>Rain detection</p><strong id="rain-value">—</strong><span id="rain-label">No reading</span></div></article>
+              <article class="metric-card"><div class="metric-icon amber">↕</div><div><p>Float switch</p><strong id="float-value">—</strong><span id="float-label">No reading</span></div></article>
+              <article class="metric-card"><div class="metric-icon green">◉</div><div><p>ESP32 telemetry</p><strong id="device-value">UNKNOWN</strong><span id="device-label">Awaiting cloud update</span></div></article>
+            </section>
+
+            <section class="dashboard-grid">
+              <article class="panel chart-panel"><div class="panel-heading"><div><h2>Water level trend</h2><p>Real field 1 readings · Raw ADC</p></div><div class="time-filters" aria-label="Chart time range"><button data-range="1">1H</button><button data-range="6" class="active">6H</button><button data-range="24">24H</button></div></div><div class="chart-state" id="overview-chart-state">Loading chart data…</div><canvas id="overview-chart" aria-label="Water level history chart"></canvas></article>
+              <article class="panel activity-panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>First recorded observations</p></div></div><div class="activity-list" id="activity-list"><p class="empty-state">Loading historical readings…</p></div></article>
+            </section>
+            <p class="telemetry-note">“Online” means a recent cloud telemetry update, not independently verified hardware or network connectivity.</p>
+          </section>
+
+          <section class="page" data-page-content="historical">
+            <div class="section-heading"><div><p class="eyebrow">TELEMETRY ARCHIVE</p><h2>Historical data</h2><p>Only readings returned by ThingSpeak are shown.</p></div><div class="section-actions"><div class="time-filters large" id="history-filters"><button data-range="1">1H</button><button data-range="6">6H</button><button data-range="24" class="active">24H</button></div><button class="outline-button" id="download-csv" type="button">Download CSV</button></div></div>
+            <article class="panel chart-panel tall"><div class="panel-heading"><div><h2>Water-level history</h2><p>Raw ADC · warning at 100 · danger at 200</p></div></div><div class="chart-state" id="history-chart-state">Choose a range to load readings.</div><canvas id="history-chart" aria-label="Historical water level chart"></canvas></article>
+            <section class="history-grid"><article class="panel"><div class="panel-heading"><div><h2>Recorded status timeline</h2><p>Firmware field 5 transitions</p></div></div><div id="timeline-list" class="timeline-list"><p class="empty-state">No data loaded.</p></div></article><article class="panel"><div class="panel-heading"><div><h2>Rain & float history</h2><p>Latest changes in returned readings</p></div></div><div id="switch-list" class="timeline-list"><p class="empty-state">No data loaded.</p></div></article></section>
+            <article class="panel table-panel"><div class="panel-heading"><div><h2>Retrieved readings</h2><p id="table-description">—</p></div></div><div class="table-scroll"><table><thead><tr><th>Recorded time</th><th>Entry</th><th>ADC (field 1)</th><th>Level % (field 2)</th><th>Rain</th><th>Float</th><th>Flood status</th></tr></thead><tbody id="readings-table"><tr><td colspan="7" class="empty-cell">No readings loaded.</td></tr></tbody></table></div></article>
+          </section>
+
+          <section class="page" data-page-content="alerts"><div class="section-heading"><div><p class="eyebrow">DERIVED FROM TELEMETRY</p><h2>Alert history</h2><p>These are recorded field 5 transitions, not push notifications or incident records.</p></div></div><div id="alerts-list" class="alert-list"><p class="empty-state">Load telemetry to view recorded warning events.</p></div></section>
+
+          <section class="page" data-page-content="device"><div class="section-heading"><div><p class="eyebrow">SYSTEM PROFILE</p><h2>Device information</h2><p>FloodWatch ESP32 Monitoring Station</p></div></div><div class="info-grid"><article class="panel info-card"><h2>Station</h2><dl><dt>Board</dt><dd>ESP32 DevKit V1</dd><dt>Cloud provider</dt><dd>ThingSpeak</dd><dt>Channel ID</dt><dd>3587774</dd><dt>Upload interval</dt><dd>Approximately 20 seconds</dd><dt>Last cloud reading</dt><dd id="device-last-update">—</dd></dl></article><article class="panel info-card"><h2>Sensors & local alerts</h2><ul><li>YW01 analogue water-level sensor</li><li>MH-RD rain sensor with relay controller</li><li>Magnetic float switch</li><li>Green, yellow and red warning LEDs</li><li>Active buzzer</li></ul><p>Local LEDs and buzzer are intended to work independently of the internet.</p></article><article class="panel info-card full"><h2>Provisional thresholds</h2><div class="thresholds"><span><b class="normal-swatch"></b>Below 100 <small>Normal</small></span><span><b class="warning-swatch"></b>100–199 <small>Warning</small></span><span><b class="danger-swatch"></b>200+ or float UP <small>Danger</small></span></div><p>Firmware field 5 is the dashboard’s authoritative flood-status source. Thresholds are shown for documentation and chart context only.</p></article><article class="panel architecture full"><h2>Monitoring architecture</h2><div class="architecture-flow"><span>ESP32 sensors</span><i>→</i><span>Local warning logic</span><i>→</i><span>Wi-Fi</span><i>→</i><span>ThingSpeak</span><i>→</i><span>FloodWatch Dashboard</span></div></article></div></section>
+        </main>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
