@@ -3,3 +3,7 @@ Thumbs.db
 .vscode/
 node_modules/
 
+
+# Firmware: local credentials and Arduino build output
+firmware/**/secrets.h
+firmware/**/build/
