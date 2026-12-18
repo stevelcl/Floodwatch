@@ -14,6 +14,10 @@ try {
   const latest = await getLatest();
   assert.equal(latest.water, 201);
   assert.equal(latest.percentage, null);
+  for (const value of ["0", "12.5", "100"]) {
+    globalThis.fetch = async () => response(JSON.stringify({ ...JSON.parse(validEntry), field2: value }));
+    assert.equal((await getLatest()).percentage, Number(value));
+  }
   assert.equal(latest.rain, "WET");
   assert.equal(latest.float, "DOWN");
   assert.equal(latest.statusCode, 2);

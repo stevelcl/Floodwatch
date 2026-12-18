@@ -30,7 +30,7 @@ ESP32 DevKit V1, YW01 water-level sensor, MH-RD rain sensor, float switch, green
 ## Notes
 
 - The dashboard reads a public ThingSpeak channel (3587774). This repository contains no passwords or API keys.
-- Water level is shown as a raw sensor value and is not yet calibrated to depth.
+- Field 1 is raw ADC. The dashboard also shows ADC relative to the danger threshold (200). Field 2 estimates probe immersion, not water depth, by linear interpolation between Table 9.2 points (ADC → %): 2.33 → 0, 79 → 47.5, 131.67 → 67.5, 213 → 82.5. Estimates are capped at 82.5%. Earlier entries without Field 2 remain blank.
 - This is a student prototype for demonstration. Do not rely on it for real safety decisions.
 
 ## Credits

@@ -199,6 +199,21 @@ void checkWiFi() {
 // =====================================
 // FUNCTION: UPLOAD TO THINGSPEAK
 // =====================================
+// Table 9.2: mean ADC readings and midpoints of the observed immersion bands.
+// This estimate is display-only. Alarm decisions continue to use raw ADC.
+float probeImmersion(int adc) {
+  const float raw[] = {2.33f, 79.0f, 131.67f, 213.0f};
+  const float pct[] = {0.0f, 47.5f, 67.5f, 82.5f};
+  if (adc <= raw[0]) return 0.0f;
+  for (int i = 1; i < 4; ++i) {
+    if (adc <= raw[i]) {
+      float fraction = (adc - raw[i-1]) / (raw[i] - raw[i-1]);
+      return roundf(10 * (pct[i-1] + fraction * (pct[i] - pct[i-1]))) / 10;
+    }
+  }
+  return pct[3]; // Cap at the last observed point instead of extrapolating.
+}
+
 void uploadToThingSpeak() {
 
   if (WiFi.status() != WL_CONNECTED) {
@@ -213,7 +228,8 @@ void uploadToThingSpeak() {
   // Field 1: Water-level ADC
   ThingSpeak.setField(1, waterADC);
 
-  // Field 2: Reserved for calibration
+  // Field 2: estimated percentage of the sensing strip submerged
+  ThingSpeak.setField(2, probeImmersion(waterADC));
 
   // Field 3: Rain detection
   ThingSpeak.setField(3, rainWet ? 1 : 0);

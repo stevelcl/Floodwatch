@@ -40,6 +40,11 @@ function errorMessage(error, fallback) {
   return error.message || fallback;
 }
 
+function immersionText(record) {
+  if (record?.percentage == null) return "—";
+  return record.water > 213 ? "≥82.5%" : record.percentage + "%";
+}
+
 function renderLatest(record) {
   state.latest = record || null;
   const fresh = recordFresh(record);
@@ -57,8 +62,9 @@ function renderLatest(record) {
   setText("status-description", status?.description || (record?.createdAt && !fresh ? "The last cloud reading is older than 90 seconds, so current flood status cannot be confirmed." : "A valid, recent firmware flood-status reading has not been received."));
   setText("status-badge", status?.label || "UNKNOWN");
   setText("water-value", record?.water ?? "—");
-  setText("percentage-value", record?.percentage !== null && record?.percentage !== undefined ? `${record.percentage}%` : "—");
-  setText("percentage-label", record?.percentage !== null && record?.percentage !== undefined ? "Field 2 reading" : "Not calibrated");
+  setText("adc-label", record?.water == null ? "Raw ADC" : "ADC · " + (record.water / 2) + "% of danger threshold");
+  setText("percentage-value", immersionText(record));
+  setText("percentage-label", record?.percentage == null ? "No Field 2 data" : record.water > 213 ? "Calibration limit" : "Estimated · Field 2");
   setText("rain-value", record?.rain || "—");
   setText("rain-label", record?.rain ? "Field 3 reading" : "No valid reading");
   setText("float-value", record?.float || "—");
@@ -100,7 +106,7 @@ function renderTimeline(records) {
 function renderTable(records) {
   const reversed = [...records].reverse().slice(0, 250);
   $("table-description").textContent = `${records.length} readings returned · showing newest 250`;
-  $("readings-table").innerHTML = reversed.length ? reversed.map(r => `<tr><td>${escapeHtml(formatTime(r.createdAt))}</td><td>${escapeHtml(r.entryId)}</td><td>${escapeHtml(r.water)}</td><td>${r.percentage === null ? "Not calibrated" : `${escapeHtml(r.percentage)}%`}</td><td>${escapeHtml(r.rain)}</td><td>${escapeHtml(r.float)}</td><td><span class="table-status ${validStatus(r)?.key || "unknown"}">${escapeHtml(validStatus(r)?.label || "UNKNOWN")}</span></td></tr>`).join("") : '<tr><td colspan="7" class="empty-cell">No readings were returned for this range.</td></tr>';
+  $("readings-table").innerHTML = reversed.length ? reversed.map(r => `<tr><td>${escapeHtml(formatTime(r.createdAt))}</td><td>${escapeHtml(r.entryId)}</td><td>${escapeHtml(r.water)}</td><td>${escapeHtml(immersionText(r))}</td><td>${escapeHtml(r.rain)}</td><td>${escapeHtml(r.float)}</td><td><span class="table-status ${validStatus(r)?.key || "unknown"}">${escapeHtml(validStatus(r)?.label || "UNKNOWN")}</span></td></tr>`).join("") : '<tr><td colspan="7" class="empty-cell">No readings were returned for this range.</td></tr>';
 }
 function renderAlerts(records) {
   const events = transitions(records).filter(event => event.type === "status" && event.record.statusCode !== 0).reverse();
@@ -185,7 +191,7 @@ async function loadHistory(hours = state.historyRange) {
 }
 
 function downloadCsv() {
-  const rows = [["recorded_at", "entry_id", "water_level_adc_field1", "water_level_percentage_field2", "rain_field3", "float_field4", "flood_status_field5"], ...state.historyRecords.map(r => [r.createdAt?.toISOString() || "", r.entryId ?? "", r.water ?? "", r.percentage ?? "", r.rain ?? "", r.float ?? "", validStatus(r)?.label || ""])];
+  const rows = [["recorded_at", "entry_id", "water_level_adc_field1", "estimated_probe_immersion_pct_capped_82_5_field2", "rain_field3", "float_field4", "flood_status_field5"], ...state.historyRecords.map(r => [r.createdAt?.toISOString() || "", r.entryId ?? "", r.water ?? "", r.percentage ?? "", r.rain ?? "", r.float ?? "", validStatus(r)?.label || ""])];
   const blob = new Blob([rows.map(row => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = Object.assign(document.createElement("a"), { href: url, download: `floodwatch-readings-${new Date().toISOString().slice(0, 10)}.csv` });
