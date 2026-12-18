@@ -210,6 +210,7 @@ function init() {
   document.querySelectorAll("#history-filters [data-range]").forEach(button => button.addEventListener("click", () => loadHistory(Number(button.dataset.range))));
   $("download-csv").addEventListener("click", downloadCsv);
   const updateClock = () => setText("local-time", new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date()));
+  setText("dashboard-refresh", (CONFIG.refreshMs / 1000) + " seconds");
   updateClock();
   setInterval(updateClock, 1_000);
   state.freshnessTimer = setInterval(() => renderLatest(state.latest), 1_000);
@@ -222,7 +223,7 @@ function init() {
     state.historyController?.abort();
   });
   refreshLatest({ initial: true });
-  // Historical requests are deliberate and separate from the 20-second live polling path.
+  // Historical requests are deliberate and separate from live polling.
   loadOverviewHistory();
 }
 init();
