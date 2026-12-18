@@ -45,7 +45,7 @@ const int hysteresis = 10;
 // =====================================
 // TIMING CONFIGURATION
 // =====================================
-const unsigned long uploadInterval = 15000;
+const unsigned long uploadInterval = 16000;
 const unsigned long readingInterval = 500;
 const unsigned long wifiLogInterval = 5000;
 

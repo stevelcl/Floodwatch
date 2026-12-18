@@ -1,7 +1,7 @@
 export const CONFIG = Object.freeze({
   channelId: "3587774",
   apiBase: "https://api.thingspeak.com",
-  refreshMs: 15_000,
+  refreshMs: 16_000,
   staleMs: 90_000,
   timeoutMs: 12_000,
   defaultRangeHours: 6,
